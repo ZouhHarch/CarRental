@@ -3,6 +3,7 @@ package com.example.carrental;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
@@ -10,13 +11,21 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 
+import com.example.carrental.data.Status;
+import com.example.carrental.view.auth.AuthActivity;
 import com.example.carrental.view.car.CarActivity;
+import com.example.carrental.viewmodel.AuthViewModel;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.util.Locale;
+
 /** Écran de connexion. */
 public class MainActivity extends AppCompatActivity {
+
+    private AuthViewModel authViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,9 +40,23 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
+
         findViewById(R.id.btn_connexion).setOnClickListener(v -> seConnecter());
         findViewById(R.id.btn_visiteur).setOnClickListener(
                 v -> ouvrirVoitures(CarActivity.ROLE_VISITEUR));
+        findViewById(R.id.btn_inscription).setOnClickListener(
+                v -> startActivity(new Intent(this, AuthActivity.class)));
+
+        authViewModel.getUtilisateur().observe(this, r -> {
+            findViewById(R.id.btn_connexion).setEnabled(r.getStatus() != Status.LOADING);
+            if (r.getStatus() == Status.ERROR) {
+                Toast.makeText(this, r.getMessage(), Toast.LENGTH_SHORT).show();
+            } else if (r.getStatus() == Status.SUCCESS) {
+                ouvrirVoitures(r.getData().getRole());
+                finish();
+            }
+        });
     }
 
     private void seConnecter() {
@@ -43,9 +66,11 @@ public class MainActivity extends AppCompatActivity {
         if (!emailOk || !motDePasseOk) {
             return;
         }
-        // TODO (Membre 1) : vérifier l'e-mail et le mot de passe dans la base,
-        // puis passer le vrai rôle de l'utilisateur. Sans rôle, CarActivity applique son MODE_TEST.
-        ouvrirVoitures(null);
+        TextInputEditText email = findViewById(R.id.et_email);
+        TextInputEditText motDePasse = findViewById(R.id.et_mot_de_passe);
+        authViewModel.seConnecter(
+                email.getText().toString().trim().toLowerCase(Locale.ROOT),
+                motDePasse.getText().toString());
     }
 
     private boolean verifierRempli(int idLayout, int idChamp, String erreur) {

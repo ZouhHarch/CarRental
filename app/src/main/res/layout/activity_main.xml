@@ -92,5 +92,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Continuer en tant que visiteur" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_inscription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Créer un compte" />
     </LinearLayout>
 </ScrollView>

@@ -11,6 +11,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.CarRental">
+        <activity android:name=".view.auth.AuthActivity" android:exported="false" />
 
         <!-- Activité principale : écran de connexion -->
         <activity
@@ -29,6 +30,9 @@
         <activity
             android:name=".view.car.CarActivity"
             android:exported="false" />
+
+
+
 
     </application>
 

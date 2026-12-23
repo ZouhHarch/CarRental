@@ -20,7 +20,7 @@ import java.util.Locale;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "carrental.db";
-    public static final int DB_VERSION = 1;
+    public static final int DB_VERSION = 2;
 
     // ===== Membre 2 : table categorie =====
     public static final String T_CATEGORIE = "categorie";
@@ -64,7 +64,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db) {
         creerTablesVoitures(db);          // Membre 2
-        // creerTablesUtilisateurs(db);   // Membre 1
+        creerTablesUtilisateurs(db);   // Membre 1
         // creerTablesReservations(db);   // Membre 3 (FOREIGN KEY vers voiture(id) et utilisateur(id))
         insererDonneesDemoVoitures(db);   // Données de test : à supprimer avant la remise finale
     }
@@ -73,9 +73,27 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int ancienneVersion, int nouvelleVersion) {
         // Simple pour un projet académique : on recrée tout.
         // Ajouter ici les DROP TABLE des tables des autres membres (en premier, car elles référencent voiture).
+        db.execSQL("DROP TABLE IF EXISTS utilisateur");
         db.execSQL("DROP TABLE IF EXISTS " + T_VOITURE);
         db.execSQL("DROP TABLE IF EXISTS " + T_CATEGORIE);
         onCreate(db);
+    }
+    // =====================================================================
+    // MEMBRE 1
+    // =====================================================================
+    private void creerTablesUtilisateurs(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE utilisateur (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "nom TEXT NOT NULL, prenom TEXT NOT NULL, email TEXT NOT NULL UNIQUE, "
+                + "telephone TEXT, mot_de_passe TEXT NOT NULL, role TEXT NOT NULL, "
+                + "numero_permis TEXT, date_naissance INTEGER, matricule TEXT)");
+
+        ContentValues cv = new ContentValues();
+        cv.put("nom", "Admin");
+        cv.put("prenom", "Principal");
+        cv.put("email", "admin@carrental.ma");
+        cv.put("mot_de_passe", PasswordUtil.hacher("admin123")); // compte de test
+        cv.put("role", "ADMIN");
+        db.insert("utilisateur", null, cv);
     }
 
     // =====================================================================
