@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- À ajouter dans res/values/colors.xml (ou garder ce fichier tel quel) -->
+<resources>
+    <color name="statut_disponible">#2E7D32</color>
+    <color name="statut_loue">#EF6C00</color>
+    <color name="statut_maintenance">#C62828</color>
+</resources>
