@@ -1,6 +1,8 @@
 package com.example.carrental.view.car;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.View;
 import android.widget.Toast;
 
@@ -12,15 +14,22 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.carrental.MainActivity;
 import com.example.carrental.R;
 import com.example.carrental.model.Voiture;
+import com.example.carrental.view.admin.StatistiquesFragment;
+import com.example.carrental.view.agent.GestionReservationsFragment;
+import com.example.carrental.view.client.MesReservationsFragment;
+import com.example.carrental.view.client.ReservationFragment;
 import com.example.carrental.viewmodel.VoitureViewModel;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 /**
- * Activité hôte du module Voitures.
- * VISITEUR / CLIENT : catalogue + détail d'une voiture.
- * AGENT : catalogue + gestion des véhicules.
+ * Activité hôte de l'application (une seule pour tous les rôles).
+ * VISITEUR : catalogue + détail d'une voiture (pas de barre de navigation).
+ * CLIENT   : catalogue + détail + réservation + "Mes réservations".
+ * AGENT    : catalogue + gestion des véhicules + gestion des réservations.
+ * ADMIN    : catalogue + gestion des réservations + statistiques.
  */
 public class CarActivity extends AppCompatActivity {
 
@@ -59,31 +68,61 @@ public class CarActivity extends AppCompatActivity {
         BottomNavigationView navigation =
                 findViewById(R.id.bottom_navigation);
 
-        if (estAgent()) {
-            navigation.setOnItemSelectedListener(item -> {
-                if (item.getItemId() == R.id.nav_gestion) {
-                    afficherGestion();
-                } else {
-                    afficherCatalogue();
-                }
-                return true;
-            });
-
-            if (savedInstanceState == null) {
-                navigation.setSelectedItemId(R.id.nav_gestion);
-            }
-
-        } else {
+        if (ROLE_VISITEUR.equals(role)) {
+            // Le visiteur n'a pas de barre de navigation
             navigation.setVisibility(View.GONE);
 
             if (savedInstanceState == null) {
                 afficherCatalogue();
             }
+        } else {
+            configurerNavigation(navigation);
+
+            if (savedInstanceState == null) {
+                if (estAgent()) {
+                    navigation.setSelectedItemId(R.id.nav_gestion);
+                } else {
+                    afficherCatalogue();
+                }
+            }
         }
+    }
+
+    /** Affiche seulement les entrées du menu qui concernent le rôle connecté. */
+    private void configurerNavigation(BottomNavigationView navigation) {
+        Menu menu = navigation.getMenu();
+
+        menu.findItem(R.id.nav_gestion).setVisible(estAgent());
+        menu.findItem(R.id.nav_statistiques).setVisible(estAdmin());
+        menu.findItem(R.id.nav_reservations)
+                .setTitle(estPersonnel() ? "Réservations" : "Mes réservations");
+
+        navigation.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_gestion) {
+                afficherGestion();
+            } else if (id == R.id.nav_reservations) {
+                afficherReservations();
+            } else if (id == R.id.nav_statistiques) {
+                afficherStatistiques();
+            } else {
+                afficherCatalogue();
+            }
+            return true;
+        });
     }
 
     public boolean estAgent() {
         return ROLE_AGENT.equals(role);
+    }
+
+    public boolean estAdmin() {
+        return ROLE_ADMIN.equals(role);
+    }
+
+    /** Agent ou administrateur : les employés de l'agence. */
+    public boolean estPersonnel() {
+        return estAgent() || estAdmin();
     }
 
     public String getRole() {
@@ -108,16 +147,41 @@ public class CarActivity extends AppCompatActivity {
         remplacer(DetailVoitureFragment.newInstance(idVoiture), true);
     }
 
+    // ===== Membre 3 : réservations et statistiques =====
+
+    /** Client : ses propres réservations. Agent / admin : toutes les réservations. */
+    public void afficherReservations() {
+        vider();
+        remplacer(estPersonnel() ? new GestionReservationsFragment() : new MesReservationsFragment(), false);
+    }
+
+    public void afficherStatistiques() {
+        vider();
+        remplacer(new StatistiquesFragment(), false);
+    }
+
     /**
-     * Point d'accès vers le module Réservation.
+     * Point d'accès vers le module Réservation (bouton "Réserver" du détail d'une voiture).
      */
     public void ouvrirReservation(Voiture voiture) {
-        Toast.makeText(
-                this,
-                "Réservation de " + voiture.getTitre()
-                        + " : à relier au module Réservation (Membre 3).",
-                Toast.LENGTH_LONG
-        ).show();
+        if (ROLE_VISITEUR.equals(role)) {
+            Toast.makeText(this, "Connectez-vous pour réserver une voiture.", Toast.LENGTH_LONG).show();
+            startActivity(new Intent(this, MainActivity.class));
+            return;
+        }
+        if (!ROLE_CLIENT.equals(role)) {
+            Toast.makeText(this, "Seul un client peut effectuer une réservation.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        Bundle args = new Bundle();
+        args.putInt("idVoiture", voiture.getId());
+        args.putDouble("prixParJour", voiture.getPrixParJour());
+        args.putString("libelleVoiture", voiture.getTitre());
+
+        ReservationFragment fragment = new ReservationFragment();
+        fragment.setArguments(args);
+        remplacer(fragment, true);
     }
 
     private void vider() {

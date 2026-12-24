@@ -20,7 +20,7 @@ import java.util.Locale;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "carrental.db";
-    public static final int DB_VERSION = 2;
+    public static final int DB_VERSION = 3;
 
     // ===== Membre 2 : table categorie =====
     public static final String T_CATEGORIE = "categorie";
@@ -41,6 +41,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String C_V_BOITE = "boite";
     public static final String C_V_STATUT = "statut";
     public static final String C_V_CATEGORIE_ID = "categorie_id";
+
+    // ===== Membre 3 : table reservation =====
+    public static final String T_RESERVATION = "reservation";
+    public static final String C_R_ID = "id";
+    public static final String C_R_CLIENT = "id_client";
+    public static final String C_R_VOITURE = "id_voiture";
+    public static final String C_R_DEBUT = "date_debut";
+    public static final String C_R_FIN = "date_fin";
+    public static final String C_R_PRIX = "prix_total";
+    public static final String C_R_CREATION = "date_creation";
+    public static final String C_R_STATUT = "statut";
 
     private static DatabaseHelper instance;
 
@@ -64,20 +75,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db) {
         creerTablesVoitures(db);          // Membre 2
-        creerTablesUtilisateurs(db);   // Membre 1
-        // creerTablesReservations(db);   // Membre 3 (FOREIGN KEY vers voiture(id) et utilisateur(id))
+        creerTablesUtilisateurs(db);      // Membre 1
+        creerTablesReservations(db);      // Membre 3 (FOREIGN KEY vers voiture(id) et utilisateur(id))
         insererDonneesDemoVoitures(db);   // Données de test : à supprimer avant la remise finale
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int ancienneVersion, int nouvelleVersion) {
         // Simple pour un projet académique : on recrée tout.
-        // Ajouter ici les DROP TABLE des tables des autres membres (en premier, car elles référencent voiture).
+        // Ordre important : la table qui référence les autres (reservation) est supprimée en premier.
+        db.execSQL("DROP TABLE IF EXISTS " + T_RESERVATION);
         db.execSQL("DROP TABLE IF EXISTS utilisateur");
         db.execSQL("DROP TABLE IF EXISTS " + T_VOITURE);
         db.execSQL("DROP TABLE IF EXISTS " + T_CATEGORIE);
         onCreate(db);
     }
+
     // =====================================================================
     // MEMBRE 1
     // =====================================================================
@@ -169,5 +182,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put(C_V_STATUT, statut.name());
         cv.put(C_V_CATEGORIE_ID, categorieId);
         db.insert(T_VOITURE, null, cv);
+    }
+
+    // =====================================================================
+    // MEMBRE 3 : table reservation
+    // =====================================================================
+    private void creerTablesReservations(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + T_RESERVATION + " ("
+                + C_R_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + C_R_CLIENT + " INTEGER NOT NULL, "
+                + C_R_VOITURE + " INTEGER NOT NULL, "
+                + C_R_DEBUT + " INTEGER NOT NULL, "
+                + C_R_FIN + " INTEGER NOT NULL, "
+                + C_R_PRIX + " REAL NOT NULL, "
+                + C_R_CREATION + " INTEGER NOT NULL, "
+                + C_R_STATUT + " TEXT NOT NULL DEFAULT 'EN_ATTENTE', "
+                + "FOREIGN KEY(" + C_R_CLIENT + ") REFERENCES utilisateur(id), "
+                + "FOREIGN KEY(" + C_R_VOITURE + ") REFERENCES " + T_VOITURE + "(" + C_V_ID + "))");
     }
 }

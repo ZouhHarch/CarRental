@@ -8,4 +8,12 @@
         android:id="@+id/nav_catalogue"
         android:icon="@android:drawable/ic_menu_search"
         android:title="Catalogue" />
+    <item
+        android:id="@+id/nav_reservations"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:title="Réservations" />
+    <item
+        android:id="@+id/nav_statistiques"
+        android:icon="@android:drawable/ic_menu_info_details"
+        android:title="Statistiques" />
 </menu>
