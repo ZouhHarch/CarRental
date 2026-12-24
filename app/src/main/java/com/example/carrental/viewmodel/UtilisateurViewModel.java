@@ -16,6 +16,9 @@ public class UtilisateurViewModel extends AndroidViewModel {
         super(app);
         repo = new UtilisateurRepository(app);
     }
+    public LiveData<Resource<Utilisateur>> changerMotDePasse(Utilisateur u, String ancien, String nouveau) {
+        return repo.changerMotDePasse(u, ancien, nouveau);
+    }
 
     public LiveData<Resource<Utilisateur>> getProfil() { return repo.getProfil(); }
     public LiveData<Resource<Utilisateur>> modifierProfil(Utilisateur u) { return repo.modifierProfil(u); }

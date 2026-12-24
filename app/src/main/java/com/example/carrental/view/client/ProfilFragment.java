@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.carrental.MainActivity;
 import com.example.carrental.R;
 import com.example.carrental.data.Status;
+import com.example.carrental.model.Client;
 import com.example.carrental.model.Utilisateur;
 import com.example.carrental.viewmodel.UtilisateurViewModel;
 
@@ -26,9 +27,15 @@ public class ProfilFragment extends Fragment {
         EditText nom = v.findViewById(R.id.etProfilNom);
         EditText prenom = v.findViewById(R.id.etProfilPrenom);
         EditText telephone = v.findViewById(R.id.etProfilTelephone);
+        EditText permis = v.findViewById(R.id.etProfilPermis);
+        EditText ancienMdp = v.findViewById(R.id.etAncienMdp);
+        EditText nouveauMdp = v.findViewById(R.id.etNouveauMdp);
         TextView infos = v.findViewById(R.id.tvProfilInfos);
         View enregistrer = v.findViewById(R.id.btnEnregistrer);
         enregistrer.setEnabled(false);
+
+        v.findViewById(R.id.btnRetour).setOnClickListener(x ->
+                getParentFragmentManager().popBackStack());
 
         vm.getProfil().observe(getViewLifecycleOwner(), r -> {
             if (r.getStatus() == Status.SUCCESS) {
@@ -37,6 +44,11 @@ public class ProfilFragment extends Fragment {
                 nom.setText(utilisateur.getNom());
                 prenom.setText(utilisateur.getPrenom());
                 telephone.setText(utilisateur.getTelephone());
+                if (utilisateur instanceof Client) {
+                    permis.setText(((Client) utilisateur).getNumeroPermis());
+                    permis.setVisibility(View.VISIBLE);
+                    v.findViewById(R.id.tvPermis).setVisibility(View.VISIBLE);
+                }
                 enregistrer.setEnabled(true);
             } else if (r.getStatus() == Status.ERROR) {
                 message(r.getMessage());
@@ -46,17 +58,39 @@ public class ProfilFragment extends Fragment {
         enregistrer.setOnClickListener(x -> {
             String n = nom.getText().toString().trim();
             String p = prenom.getText().toString().trim();
-            if (n.isEmpty() || p.isEmpty()) {
-                message("Le nom et le prénom sont obligatoires");
+            String numero = permis.getText().toString().trim();
+            String ancien = ancienMdp.getText().toString();
+            String nouveau = nouveauMdp.getText().toString();
+
+            if (n.isEmpty() || p.isEmpty()
+                    || (utilisateur instanceof Client && numero.isEmpty())) {
+                message("Remplissez le nom, le prénom et le permis");
                 return;
             }
+            if (!nouveau.isEmpty() && nouveau.length() < 6) {
+                message("Nouveau mot de passe : 6 caractères minimum");
+                return;
+            }
+
             utilisateur.setNom(n);
             utilisateur.setPrenom(p);
             utilisateur.setTelephone(telephone.getText().toString().trim());
-            vm.modifierProfil(utilisateur).observe(getViewLifecycleOwner(), r -> {
-                if (r.getStatus() == Status.SUCCESS) message("Profil mis à jour");
-                else if (r.getStatus() == Status.ERROR) message(r.getMessage());
-            });
+            if (utilisateur instanceof Client) {
+                ((Client) utilisateur).setNumeroPermis(numero);
+            }
+
+            (nouveau.isEmpty()
+                    ? vm.modifierProfil(utilisateur)
+                    : vm.changerMotDePasse(utilisateur, ancien, nouveau))
+                    .observe(getViewLifecycleOwner(), r -> {
+                        if (r.getStatus() == Status.SUCCESS) {
+                            ancienMdp.setText("");
+                            nouveauMdp.setText("");
+                            message("Profil mis à jour");
+                        } else if (r.getStatus() == Status.ERROR) {
+                            message(r.getMessage());
+                        }
+                    });
         });
 
         v.findViewById(R.id.btnDeconnexion).setOnClickListener(x -> {

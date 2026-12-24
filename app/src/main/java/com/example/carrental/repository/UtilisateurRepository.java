@@ -81,4 +81,18 @@ public class UtilisateurRepository implements IUtilisateurRepository {
 
     @Override
     public void seDeconnecter() { session.effacer(); }
+    @Override
+    public LiveData<Resource<Utilisateur>> changerMotDePasse(Utilisateur u, String ancien, String nouveau) {
+        MutableLiveData<Resource<Utilisateur>> res = new MutableLiveData<>(Resource.loading());
+        executor.execute(() -> {
+            if (!PasswordUtil.verifier(ancien, u.getMotDePasse())) {
+                res.postValue(Resource.error("Mot de passe actuel incorrect"));
+                return;
+            }
+            u.setMotDePasse(PasswordUtil.hacher(nouveau));
+            res.postValue(dao.modifier(u) == 1
+                    ? Resource.success(u) : Resource.error("Modification impossible"));
+        });
+        return res;
+    }
 }
