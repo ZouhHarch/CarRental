@@ -18,8 +18,11 @@ public class UtilisateurDao implements IUtilisateurDao {
         return helper.getWritableDatabase().insert("utilisateur", null, cv); // -1 si échec
     }
 
-    @Override public int modifier(Utilisateur u) {
-        return helper.getWritableDatabase().update("utilisateur", valeurs(u),
+    @Override
+    public int modifier(Utilisateur u) {
+        ContentValues cv = valeurs(u);
+        cv.put("mot_de_passe", u.getMotDePasse()); // toujours le hash
+        return helper.getWritableDatabase().update("utilisateur", cv,
                 "id=?", new String[]{String.valueOf(u.getId())});
     }
 

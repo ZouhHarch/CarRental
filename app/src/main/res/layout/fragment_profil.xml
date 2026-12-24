@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <Button android:id="@+id/btnRetour" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="← Retour" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Mon compte" android:textSize="28sp" />
+        <TextView android:id="@+id/tvProfilInfos" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:paddingVertical="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Nom" />
+        <EditText android:id="@+id/etProfilNom" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:inputType="textPersonName" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Prénom" />
+        <EditText android:id="@+id/etProfilPrenom" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:inputType="textPersonName" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Téléphone" />
+        <EditText android:id="@+id/etProfilTelephone" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:inputType="phone" />
+
+        <TextView android:id="@+id/tvPermis" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Numéro de permis"
+            android:visibility="gone" />
+        <EditText android:id="@+id/etProfilPermis" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:inputType="text"
+            android:visibility="gone" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Mot de passe actuel" />
+        <EditText android:id="@+id/etAncienMdp" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:inputType="textPassword" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Nouveau mot de passe (vide = inchangé)" />
+        <EditText android:id="@+id/etNouveauMdp" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:inputType="textPassword" />
+
+        <Button android:id="@+id/btnEnregistrer" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Enregistrer" />
+        <Button android:id="@+id/btnDeconnexion" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Se déconnecter" />
+    </LinearLayout>
+</ScrollView>

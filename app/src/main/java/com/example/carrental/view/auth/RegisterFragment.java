@@ -21,6 +21,8 @@ public class RegisterFragment extends Fragment {
     @Override public void onViewCreated(@NonNull View v, Bundle b) {
         AuthViewModel vm = new ViewModelProvider(requireActivity()).get(AuthViewModel.class);
         Button bouton = v.findViewById(R.id.btnInscription);
+        v.findViewById(R.id.btnRetour).setOnClickListener(x ->
+                requireActivity().finish());
 
         bouton.setOnClickListener(x -> {
             Client c = new Client();

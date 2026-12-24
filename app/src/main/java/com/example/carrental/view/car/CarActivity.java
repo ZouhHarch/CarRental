@@ -20,6 +20,7 @@ import com.example.carrental.model.Voiture;
 import com.example.carrental.view.admin.StatistiquesFragment;
 import com.example.carrental.view.agent.GestionReservationsFragment;
 import com.example.carrental.view.client.MesReservationsFragment;
+import com.example.carrental.view.client.ProfilFragment;
 import com.example.carrental.view.client.ReservationFragment;
 import com.example.carrental.viewmodel.VoitureViewModel;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -29,7 +30,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
  * VISITEUR : catalogue + détail d'une voiture (pas de barre de navigation).
  * CLIENT   : catalogue + détail + réservation + "Mes réservations".
  * AGENT    : catalogue + gestion des véhicules + gestion des réservations.
- * ADMIN    : catalogue + gestion des réservations + statistiques.
+ * ADMIN    : mêmes droits que l'agent + statistiques.
  */
 public class CarActivity extends AppCompatActivity {
 
@@ -39,7 +40,7 @@ public class CarActivity extends AppCompatActivity {
     public static final String ROLE_AGENT = "AGENT";
     public static final String ROLE_ADMIN = "ADMIN";
 
-    private static final boolean MODE_TEST = true;
+    private static final boolean MODE_TEST = false;
 
     private String role;
     private VoitureViewModel viewModel;
@@ -57,21 +58,17 @@ public class CarActivity extends AppCompatActivity {
         });
 
         role = getIntent().getStringExtra(EXTRA_ROLE);
-
         if (role == null) {
             role = MODE_TEST ? ROLE_AGENT : ROLE_VISITEUR;
         }
 
-        viewModel = new ViewModelProvider(this)
-                .get(VoitureViewModel.class);
+        viewModel = new ViewModelProvider(this).get(VoitureViewModel.class);
 
-        BottomNavigationView navigation =
-                findViewById(R.id.bottom_navigation);
+        BottomNavigationView navigation = findViewById(R.id.bottom_navigation);
 
         if (ROLE_VISITEUR.equals(role)) {
             // Le visiteur n'a pas de barre de navigation
             navigation.setVisibility(View.GONE);
-
             if (savedInstanceState == null) {
                 afficherCatalogue();
             }
@@ -85,6 +82,10 @@ public class CarActivity extends AppCompatActivity {
                     afficherCatalogue();
                 }
             }
+        }
+
+        if (!ROLE_VISITEUR.equals(role)) {
+            ajouterBoutonCompte();
         }
     }
 
@@ -112,8 +113,9 @@ public class CarActivity extends AppCompatActivity {
         });
     }
 
+    // L'administrateur hérite des droits de l'agent
     public boolean estAgent() {
-        return ROLE_AGENT.equals(role);
+        return ROLE_AGENT.equals(role) || ROLE_ADMIN.equals(role);
     }
 
     public boolean estAdmin() {
@@ -122,11 +124,24 @@ public class CarActivity extends AppCompatActivity {
 
     /** Agent ou administrateur : les employés de l'agence. */
     public boolean estPersonnel() {
-        return estAgent() || estAdmin();
+        return estAgent();
     }
 
     public String getRole() {
         return role;
+    }
+
+    // Membre 1 : accès au profil
+    private void ajouterBoutonCompte() {
+        View bouton = findViewById(R.id.btn_mon_compte);
+        bouton.setVisibility(View.VISIBLE);
+        bouton.setOnClickListener(v -> {
+            Fragment actuel = getSupportFragmentManager()
+                    .findFragmentById(R.id.fragment_container);
+            if (!(actuel instanceof ProfilFragment)) {
+                remplacer(new ProfilFragment(), true);
+            }
+        });
     }
 
     // Navigation
@@ -186,9 +201,7 @@ public class CarActivity extends AppCompatActivity {
 
     private void vider() {
         getSupportFragmentManager().popBackStackImmediate(
-                null,
-                FragmentManager.POP_BACK_STACK_INCLUSIVE
-        );
+                null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
     }
 
     private void remplacer(Fragment fragment, boolean ajouterALaPile) {
@@ -196,11 +209,9 @@ public class CarActivity extends AppCompatActivity {
                 getSupportFragmentManager()
                         .beginTransaction()
                         .replace(R.id.fragment_container, fragment);
-
         if (ajouterALaPile) {
             transaction.addToBackStack(null);
         }
-
         transaction.commit();
     }
 }
